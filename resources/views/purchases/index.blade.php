@@ -1,79 +1,81 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Purchase Management</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
+@section('title', 'Purchase Management')
 
-<body class="bg-light">
+@section('content')
+  <div class="container-fluid px-0">
 
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-      <a class="navbar-brand" href="{{ route('dashboard') }}">Inventory Management</a>
-      <div class="navbar-nav">
-        <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
-        <a class="nav-link" href="{{ route('products.index') }}">Products</a>
-        <a class="nav-link active" href="{{ route('purchases.index') }}">Purchases</a>
-        <a class="nav-link" href="{{ route('suppliers.index') }}">Suppliers</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Purchase Management</h2>
+        <p class="text-muted mb-0">Record and monitor inventory purchases.</p>
       </div>
-      <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button class="btn btn-outline-light btn-sm">Logout</button>
-      </form>
-    </div>
-  </nav>
 
-  <div class="container py-4">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2>Purchase Management</h2>
       <a href="{{ route('purchases.create') }}" class="btn btn-primary">
-        Add Purchase
+        + Add Purchase
       </a>
     </div>
 
     @if(session('success'))
-      <div class="alert alert-success">{{ session('success') }}</div>
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
     @endif
 
     @if(session('error'))
-      <div class="alert alert-danger">{{ session('error') }}</div>
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
     @endif
 
     @if($errors->any())
       <div class="alert alert-danger">
+        <strong>Please review the following errors:</strong>
         @foreach($errors->all() as $error)
           <div>{{ $error }}</div>
         @endforeach
       </div>
     @endif
 
-    <div class="card shadow-sm">
-      <div class="card-body">
+    <div class="card">
+      <div class="card-header bg-white py-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h5 class="mb-0 fw-semibold">Purchase History</h5>
+          <span class="badge bg-primary">
+            {{ $purchases->total() }} Records
+          </span>
+        </div>
+      </div>
+
+      <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-bordered table-hover align-middle">
-            <thead class="table-dark">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
               <tr>
-                <th>Reference No.</th>
+                <th class="ps-3">Reference No.</th>
                 <th>Supplier</th>
                 <th>Purchase Date</th>
                 <th>Recorded By</th>
                 <th>Total</th>
                 <th>Status</th>
-                <th>Action</th>
+                <th class="text-center">View</th>
+                <th class="text-center">Cancel</th>
               </tr>
             </thead>
+
             <tbody>
               @forelse($purchases as $purchase)
                 <tr>
-                  <td>{{ $purchase->reference_no }}</td>
+                  <td class="ps-3 fw-semibold">{{ $purchase->reference_no }}</td>
                   <td>{{ $purchase->supplier->name }}</td>
                   <td>{{ $purchase->purchase_date->format('d M Y') }}</td>
                   <td>{{ $purchase->user->name }}</td>
-                  <td>{{ number_format($purchase->total, 2) }}</td>
+                  <td class="fw-semibold">
+                    ₹{{ number_format((float) $purchase->total, 2) }}
+                  </td>
+
                   <td>
                     @if($purchase->status === 'completed')
                       <span class="badge bg-success">Completed</span>
@@ -81,36 +83,50 @@
                       <span class="badge bg-danger">Cancelled</span>
                     @endif
                   </td>
-                  <td>
-                    <a href="{{ route('purchases.show', $purchase) }}" class="btn btn-sm btn-info">View</a>
 
+                  <td class="text-center">
+                    <a href="{{ route('purchases.show', $purchase) }}" class="btn btn-sm btn-outline-primary">
+                      View
+                    </a>
+                  </td>
+
+                  <td class="text-center">
                     @if($purchase->status === 'completed')
-                      <form method="POST" action="{{ route('purchases.destroy', $purchase) }}" class="d-inline"
-                        onsubmit="return confirm('Cancel this purchase and reverse its stock?')">
+                      <form method="POST" action="{{ route('purchases.destroy', $purchase) }}"
+                        onsubmit="return confirm('Cancel this purchase and reverse its stock? This action cannot be undone.')">
                         @csrf
                         @method('DELETE')
-                        <button class="btn btn-sm btn-danger">Cancel</button>
+
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                          Cancel
+                        </button>
                       </form>
+                    @else
+                      <span class="text-muted">—</span>
                     @endif
                   </td>
                 </tr>
               @empty
                 <tr>
-                  <td colspan="7" class="text-center text-muted">
-                    No purchases recorded yet.
+                  <td colspan="8" class="text-center py-5">
+                    <h6 class="fw-semibold text-muted">No purchases recorded</h6>
+                    <p class="text-muted mb-0">
+                      Purchase records will appear here after they are created.
+                    </p>
                   </td>
                 </tr>
               @endforelse
             </tbody>
           </table>
         </div>
-
-        {{ $purchases->links() }}
       </div>
+
+      @if($purchases->hasPages())
+        <div class="card-footer bg-white">
+          {{ $purchases->links() }}
+        </div>
+      @endif
     </div>
 
   </div>
-
-</body>
-
-</html>
+@endsection

@@ -1,133 +1,177 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Suppliers - Inventory Management</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
+@section('title', 'Suppliers - Inventory Management')
 
-<body class="bg-light">
+@section('content')
 
-  <nav class="navbar navbar-dark bg-dark">
-    <div class="container">
-      <a class="navbar-brand"
-        href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('staff.dashboard') }}">
-        Inventory Management System
-      </a>
+  <div class="container-fluid px-0">
 
-      <div class="d-flex align-items-center gap-3">
-        <span class="text-white">
-          {{ auth()->user()->name }} ({{ ucfirst(auth()->user()->role) }})
-        </span>
-
-        <form action="{{ route('logout') }}" method="POST">
-          @csrf
-          <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
-        </form>
-      </div>
-    </div>
-  </nav>
-
-  <div class="container py-5">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
       <div>
-        <h2>Supplier Management</h2>
-        <p class="text-muted mb-0">View and manage suppliers.</p>
+        <h2 class="fw-bold mb-1">Supplier Management</h2>
+        <p class="text-muted mb-0">View and manage your suppliers.</p>
       </div>
 
       @if(auth()->user()->role === 'admin')
-        <a href="{{ route('suppliers.create') }}" class="btn btn-primary">
-          Add Supplier
+        <a href="{{ route('suppliers.create') }}" class="btn btn-primary mt-3 mt-md-0">
+          + Add Supplier
         </a>
       @endif
     </div>
 
+    {{-- Flash Messages --}}
     @if(session('success'))
-      <div class="alert alert-success">{{ session('success') }}</div>
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
     @endif
 
     @if(session('error'))
-      <div class="alert alert-danger">{{ session('error') }}</div>
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
     @endif
 
-    <form action="{{ route('suppliers.index') }}" method="GET" class="mb-4">
-      <div class="input-group">
-        <input type="text" name="search" class="form-control" placeholder="Search by name, phone or email..."
-          value="{{ request('search') }}">
-        <button class="btn btn-dark" type="submit">Search</button>
-        <a href="{{ route('suppliers.index') }}" class="btn btn-secondary">Reset</a>
-      </div>
-    </form>
+    {{-- Search --}}
+    <div class="card dashboard-card mb-4">
+      <div class="card-body p-3">
+        <form action="{{ route('suppliers.index') }}" method="GET">
+          <div class="row g-2">
 
-    <div class="card shadow-sm">
-      <div class="card-body">
+            <div class="col-12 col-md">
+              <input type="text" name="search" class="form-control" placeholder="Search by name, phone or email..."
+                value="{{ request('search') }}">
+            </div>
+
+            <div class="col-6 col-md-auto">
+              <button type="submit" class="btn btn-dark w-100">
+                Search
+              </button>
+            </div>
+
+            <div class="col-6 col-md-auto">
+              <a href="{{ route('suppliers.index') }}" class="btn btn-outline-secondary w-100">
+                Reset
+              </a>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {{-- Suppliers Table --}}
+    <div class="card dashboard-card">
+
+      <div class="card-header bg-white py-3 px-4">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold mb-0">Suppliers</h5>
+
+          <span class="badge bg-primary-subtle text-primary px-3 py-2">
+            {{ $suppliers->total() }} Records
+          </span>
+        </div>
+      </div>
+
+      <div class="card-body p-0">
+
         <div class="table-responsive">
-          <table class="table table-bordered table-hover align-middle">
-            <thead class="table-dark">
+          <table class="table table-hover align-middle mb-0">
+
+            <thead>
               <tr>
-                <th>#</th>
+                <th class="ps-4">#</th>
                 <th>Supplier Name</th>
                 <th>Phone</th>
                 <th>Email</th>
                 <th>Address</th>
+
                 @if(auth()->user()->role === 'admin')
-                  <th width="180">Actions</th>
+                  <th class="pe-4" style="min-width: 150px;">Actions</th>
                 @endif
               </tr>
             </thead>
 
             <tbody>
               @forelse($suppliers as $supplier)
+
                 <tr>
-                  <td>{{ $suppliers->firstItem() + $loop->index }}</td>
-                  <td>{{ $supplier->name }}</td>
+                  <td class="ps-4 text-muted">
+                    {{ $suppliers->firstItem() + $loop->index }}
+                  </td>
+
+                  <td>
+                    <span class="fw-semibold">
+                      {{ $supplier->name }}
+                    </span>
+                  </td>
+
                   <td>{{ $supplier->phone ?? '—' }}</td>
+
                   <td>{{ $supplier->email ?? '—' }}</td>
-                  <td>{{ $supplier->address ?? '—' }}</td>
+
+                  <td class="text-muted">
+                    {{ $supplier->address ?? '—' }}
+                  </td>
 
                   @if(auth()->user()->role === 'admin')
-                    <td>
-                      <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-sm btn-warning">
-                        Edit
-                      </a>
+                    <td class="pe-4">
+                      <div class="d-flex gap-2">
 
-                      <form action="{{ route('suppliers.destroy', $supplier) }}" method="POST" class="d-inline"
-                        onsubmit="return confirm('Are you sure you want to delete this supplier?');">
-                        @csrf
-                        @method('DELETE')
+                        <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-sm btn-outline-primary">
+                          Edit
+                        </a>
 
-                        <button type="submit" class="btn btn-sm btn-danger">
-                          Delete
-                        </button>
-                      </form>
+                        <form action="{{ route('suppliers.destroy', $supplier) }}" method="POST"
+                          onsubmit="return confirm('Are you sure you want to delete this supplier?');">
+                          @csrf
+                          @method('DELETE')
+
+                          <button type="submit" class="btn btn-sm btn-outline-danger">
+                            Delete
+                          </button>
+                        </form>
+
+                      </div>
                     </td>
                   @endif
+
                 </tr>
+
               @empty
                 <tr>
-                  <td colspan="{{ auth()->user()->role === 'admin' ? 6 : 5 }}" class="text-center text-muted py-4">
-                    No suppliers found.
+                  <td colspan="{{ auth()->user()->role === 'admin' ? 6 : 5 }}" class="text-center text-muted py-5">
+
+                    <h6 class="fw-bold">No Suppliers Found</h6>
+                    <p class="mb-0">No suppliers match your search.</p>
+
                   </td>
                 </tr>
               @endforelse
             </tbody>
+
           </table>
         </div>
 
-        {{ $suppliers->links() }}
       </div>
+
+      @if($suppliers->hasPages())
+        <div class="card-footer bg-white border-0 px-4 py-3">
+          {{ $suppliers->links() }}
+        </div>
+      @endif
+
     </div>
 
-    <a href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('staff.dashboard') }}"
-      class="btn btn-secondary mt-3">
-      Back to Dashboard
-    </a>
+    <div class="mt-3">
+      <a href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('staff.dashboard') }}"
+        class="btn btn-outline-secondary btn-sm">
+        ← Back to Dashboard
+      </a>
+    </div>
 
   </div>
 
-</body>
-
-</html>
+@endsection

@@ -1,133 +1,197 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Categories - Inventory Management</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
+@section('title', 'Categories - Inventory Management')
 
-<body class="bg-light">
+@section('content')
 
-  <nav class="navbar navbar-dark bg-dark">
-    <div class="container">
-      <a class="navbar-brand"
-        href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('staff.dashboard') }}">
-        Inventory Management System
-      </a>
+  <div class="container-fluid px-0">
 
-      <div class="d-flex align-items-center gap-3">
-        <span class="text-white">
-          {{ auth()->user()->name }} ({{ ucfirst(auth()->user()->role) }})
-        </span>
+    {{-- Page Heading --}}
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
 
-        <form action="{{ route('logout') }}" method="POST">
-          @csrf
-          <button type="submit" class="btn btn-outline-light btn-sm">
-            Logout
-          </button>
-        </form>
-      </div>
-    </div>
-  </nav>
-
-  <div class="container py-5">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-        <h2>Category Management</h2>
-        <p class="text-muted mb-0">View and manage product categories.</p>
+        <h2 class="fw-bold mb-1">Category Management</h2>
+        <p class="text-muted mb-0">
+          View and manage product categories.
+        </p>
       </div>
 
       @if(auth()->user()->role === 'admin')
-        <a href="{{ route('categories.create') }}" class="btn btn-primary">
-          Add Category
+        <a href="{{ route('categories.create') }}" class="btn btn-primary mt-3 mt-md-0">
+          + Add Category
         </a>
       @endif
+
     </div>
 
+    {{-- Flash Messages --}}
     @if(session('success'))
-      <div class="alert alert-success">{{ session('success') }}</div>
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
     @endif
 
     @if(session('error'))
-      <div class="alert alert-danger">{{ session('error') }}</div>
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
     @endif
 
-    <form action="{{ route('categories.index') }}" method="GET" class="mb-4">
-      <div class="input-group">
-        <input type="text" name="search" class="form-control" placeholder="Search categories..."
-          value="{{ request('search') }}">
-        <button class="btn btn-dark" type="submit">Search</button>
-        <a href="{{ route('categories.index') }}" class="btn btn-secondary">Reset</a>
-      </div>
-    </form>
+    {{-- Search --}}
+    <div class="card dashboard-card mb-4">
+      <div class="card-body p-3">
 
-    <div class="card shadow-sm">
-      <div class="card-body">
+        <form action="{{ route('categories.index') }}" method="GET">
+
+          <div class="row g-2">
+
+            <div class="col-12 col-md">
+              <input type="text" name="search" class="form-control" placeholder="Search categories by name..."
+                value="{{ request('search') }}">
+            </div>
+
+            <div class="col-6 col-md-auto">
+              <button type="submit" class="btn btn-dark w-100">
+                Search
+              </button>
+            </div>
+
+            <div class="col-6 col-md-auto">
+              <a href="{{ route('categories.index') }}" class="btn btn-outline-secondary w-100">
+                Reset
+              </a>
+            </div>
+
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+    {{-- Categories Table --}}
+    <div class="card dashboard-card">
+
+      <div class="card-header bg-white py-3 px-4">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold mb-0">Categories</h5>
+
+          <span class="badge bg-primary-subtle text-primary px-3 py-2">
+            {{ $categories->total() }} Records
+          </span>
+        </div>
+      </div>
+
+      <div class="card-body p-0">
 
         <div class="table-responsive">
-          <table class="table table-bordered table-hover align-middle">
-            <thead class="table-dark">
+
+          <table class="table table-hover align-middle mb-0">
+
+            <thead>
               <tr>
-                <th>#</th>
+                <th class="ps-4">#</th>
                 <th>Category Name</th>
                 <th>Description</th>
+
                 @if(auth()->user()->role === 'admin')
-                  <th width="180">Actions</th>
+                  <th class="pe-4" style="min-width: 150px;">Actions</th>
                 @endif
               </tr>
             </thead>
 
             <tbody>
+
               @forelse($categories as $category)
+
                 <tr>
-                  <td>{{ $categories->firstItem() + $loop->index }}</td>
-                  <td>{{ $category->name }}</td>
-                  <td>{{ $category->description ?? '—' }}</td>
+
+                  <td class="ps-4 text-muted">
+                    {{ $categories->firstItem() + $loop->index }}
+                  </td>
+
+                  <td>
+                    <span class="fw-semibold">
+                      {{ $category->name }}
+                    </span>
+                  </td>
+
+                  <td class="text-muted">
+                    {{ $category->description ?? '—' }}
+                  </td>
 
                   @if(auth()->user()->role === 'admin')
-                    <td>
-                      <a href="{{ route('categories.edit', $category) }}" class="btn btn-sm btn-warning">
-                        Edit
-                      </a>
 
-                      <form action="{{ route('categories.destroy', $category) }}" method="POST" class="d-inline"
-                        onsubmit="return confirm('Are you sure you want to delete this category?');">
-                        @csrf
-                        @method('DELETE')
+                    <td class="pe-4">
 
-                        <button type="submit" class="btn btn-sm btn-danger">
-                          Delete
-                        </button>
-                      </form>
+                      <div class="d-flex gap-2">
+
+                        <a href="{{ route('categories.edit', $category) }}" class="btn btn-sm btn-outline-primary">
+                          Edit
+                        </a>
+
+                        <form action="{{ route('categories.destroy', $category) }}" method="POST"
+                          onsubmit="return confirm('Are you sure you want to delete this category?');">
+                          @csrf
+                          @method('DELETE')
+
+                          <button type="submit" class="btn btn-sm btn-outline-danger">
+                            Delete
+                          </button>
+
+                        </form>
+
+                      </div>
+
                     </td>
+
                   @endif
+
                 </tr>
+
               @empty
+
                 <tr>
-                  <td colspan="{{ auth()->user()->role === 'admin' ? 4 : 3 }}" class="text-center text-muted py-4">
-                    No categories found.
+                  <td colspan="{{ auth()->user()->role === 'admin' ? 4 : 3 }}" class="text-center text-muted py-5">
+
+                    <h6 class="fw-bold">No Categories Found</h6>
+
+                    <p class="mb-0">
+                      No categories match your search.
+                    </p>
+
                   </td>
                 </tr>
+
               @endforelse
+
             </tbody>
+
           </table>
+
         </div>
 
-        {{ $categories->links() }}
-
       </div>
+
+      {{-- Pagination --}}
+      @if($categories->hasPages())
+        <div class="card-footer bg-white border-0 px-4 py-3">
+          {{ $categories->links() }}
+        </div>
+      @endif
+
     </div>
 
-    <a href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('staff.dashboard') }}"
-      class="btn btn-secondary mt-3">
-      Back to Dashboard
-    </a>
+    {{-- Back to Dashboard --}}
+    <div class="mt-3">
+      <a href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('staff.dashboard') }}"
+        class="btn btn-outline-secondary btn-sm">
+        ← Back to Dashboard
+      </a>
+    </div>
 
   </div>
 
-</body>
-
-</html>
+@endsection

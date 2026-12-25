@@ -1,57 +1,110 @@
 @extends('layouts.app')
 
 @section('content')
-  <div class="container">
-    <div class="mb-4">
-      <h2 class="fw-bold">Add Staff Account</h2>
-      <p class="text-muted">Create a new staff login account.</p>
+  <div class="container-fluid py-2">
+
+    {{-- Page heading --}}
+    <div class="mb-4 text-center">
+      <h2 class="fw-bold mb-1">Add Staff Account</h2>
+      <p class="text-muted mb-0">Create a new staff login account.</p>
     </div>
 
-    <div class="card border-0 shadow-sm">
-      <div class="card-body p-4">
-        <form action="{{ route('users.store') }}" method="POST">
-          @csrf
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8 col-xl-7">
 
-          <div class="mb-3">
-            <label class="form-label">Full Name</label>
-            <input type="text" name="name" class="form-control" value="{{ old('name') }}" required>
-            @error('name')
-              <div class="text-danger small">{{ $message }}</div>
-            @enderror
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white border-0 px-4 py-3">
+            <h5 class="fw-bold mb-1">Staff Details</h5>
+            <small class="text-muted">Enter the details required to create an account.</small>
           </div>
 
-          <div class="mb-3">
-            <label class="form-label">Email Address</label>
-            <input type="email" name="email" class="form-control" value="{{ old('email') }}" required>
-            @error('email')
-              <div class="text-danger small">{{ $message }}</div>
-            @enderror
-          </div>
+          <div class="card-body p-4">
 
-          <div class="mb-3">
-            <label class="form-label">Password</label>
-            <input type="password" name="password" class="form-control" required>
-            @error('password')
-              <div class="text-danger small">{{ $message }}</div>
-            @enderror
-          </div>
+            <form action="{{ route('users.store') }}" method="POST">
+              @csrf
 
-          <div class="mb-3">
-            <label class="form-label">Confirm Password</label>
-            <input type="password" name="password_confirmation" class="form-control" required>
-          </div>
+              {{-- Full name --}}
+              <div class="mb-3">
+                <label for="name" class="form-label fw-semibold">
+                  Full Name <span class="text-danger">*</span>
+                </label>
 
-          <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">
-              Create Staff Account
-            </button>
+                <input type="text" id="name" name="name" class="form-control @error('name') is-invalid @enderror"
+                  value="{{ old('name') }}" placeholder="Enter staff full name" required>
 
-            <a href="{{ route('users.index') }}" class="btn btn-secondary">
-              Cancel
-            </a>
+                @error('name')
+                  <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+              </div>
+
+              {{-- Email --}}
+              <div class="mb-3">
+                <label for="email" class="form-label fw-semibold">
+                  Email Address <span class="text-danger">*</span>
+                </label>
+
+                <input type="email" id="email" name="email" class="form-control @error('email') is-invalid @enderror"
+                  value="{{ old('email') }}" placeholder="Enter email address" required>
+
+                @error('email')
+                  <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+              </div>
+
+              <hr class="my-4">
+
+              <p class="fw-semibold mb-3">Login Credentials</p>
+
+              {{-- Password --}}
+              <div class="mb-3">
+                <label for="password" class="form-label fw-semibold">
+                  Password <span class="text-danger">*</span>
+                </label>
+
+                <input type="password" id="password" name="password"
+                  class="form-control @error('password') is-invalid @enderror" placeholder="Enter password" required>
+
+                @error('password')
+                  <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+              </div>
+
+              {{-- Confirm password --}}
+              <div class="mb-4">
+                <label for="password_confirmation" class="form-label fw-semibold">
+                  Confirm Password <span class="text-danger">*</span>
+                </label>
+
+                <input type="password" id="password_confirmation" name="password_confirmation" class="form-control"
+                  placeholder="Re-enter password" required>
+              </div>
+
+              {{-- Buttons --}}
+              <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">
+                  Create Staff Account
+                </button>
+
+                <a href="{{ route('users.index') }}" class="btn btn-outline-secondary">
+                  Cancel
+                </a>
+              </div>
+
+            </form>
+
           </div>
-        </form>
+        </div>
+
       </div>
     </div>
+
   </div>
 @endsection
+
+@push('styles')
+  <style>
+    .form-control {
+      min-height: 43px;
+    }
+  </style>
+@endpush

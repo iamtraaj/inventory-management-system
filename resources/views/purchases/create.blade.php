@@ -1,186 +1,249 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Add Purchase</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
+@section('title', 'Add Purchase')
 
-<body class="bg-light">
+@section('content')
+<div class="container-fluid px-0">
 
-  <nav class="navbar navbar-dark bg-dark">
-    <div class="container">
-      <a class="navbar-brand" href="{{ route('dashboard') }}">Inventory Management</a>
-      <a href="{{ route('purchases.index') }}" class="btn btn-outline-light btn-sm">
-        Back to Purchases
-      </a>
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Record New Purchase</h2>
+        <p class="text-muted mb-0">Record products received from a supplier.</p>
     </div>
-  </nav>
 
-  <div class="container py-4">
-    <div class="card shadow-sm">
-      <div class="card-header bg-primary text-white">
-        <h4 class="mb-0">Record New Purchase</h4>
-      </div>
+    <div class="card">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-semibold">Purchase Information</h5>
+        </div>
 
-      <div class="card-body">
+        <div class="card-body p-4">
 
-        @if($errors->any())
-          <div class="alert alert-danger">
-            <ul class="mb-0">
-              @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-              @endforeach
-            </ul>
-          </div>
-        @endif
+            @if($errors->any())
+                <div class="alert alert-danger">
+                    <strong>Please correct the following errors:</strong>
+                    <ul class="mb-0 mt-2">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-        <form method="POST" action="{{ route('purchases.store') }}">
-          @csrf
+            <form method="POST" action="{{ route('purchases.store') }}">
+                @csrf
 
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <label class="form-label">Supplier</label>
-              <select name="supplier_id" class="form-select" required>
-                <option value="">Select Supplier</option>
-                @foreach($suppliers as $supplier)
-                  <option value="{{ $supplier->id }}" {{ old('supplier_id') == $supplier->id ? 'selected' : '' }}>
-                    {{ $supplier->name }}
-                  </option>
-                @endforeach
-              </select>
-            </div>
+                <div class="row g-3 mb-4">
 
-            <div class="col-md-6">
-              <label class="form-label">Purchase Date</label>
-              <input type="date" name="purchase_date" class="form-control"
-                value="{{ old('purchase_date', date('Y-m-d')) }}" required>
-            </div>
-          </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">Supplier *</label>
+                        <select
+                            name="supplier_id"
+                            class="form-select @error('supplier_id') is-invalid @enderror"
+                            required
+                        >
+                            <option value="">Select Supplier</option>
 
-          <h5 class="mb-3">Purchase Items</h5>
+                            @foreach($suppliers as $supplier)
+                                <option
+                                    value="{{ $supplier->id }}"
+                                    {{ old('supplier_id') == $supplier->id ? 'selected' : '' }}
+                                >
+                                    {{ $supplier->name }}
+                                </option>
+                            @endforeach
+                        </select>
 
-          <div class="table-responsive">
-            <table class="table table-bordered" id="itemsTable">
-              <thead class="table-light">
-                <tr>
-                  <th style="width: 40%">Product</th>
-                  <th style="width: 20%">Quantity</th>
-                  <th style="width: 20%">Unit Cost</th>
-                  <th style="width: 20%">Action</th>
-                </tr>
-              </thead>
-              <tbody id="itemsBody">
-                <tr>
-                  <td>
-                    <select name="items[0][product_id]" class="form-select" required>
-                      <option value="">Select Product</option>
-                      @foreach($products as $product)
-                        <option value="{{ $product->id }}">
-                          {{ $product->name }} ({{ $product->sku }})
-                        </option>
-                      @endforeach
-                    </select>
-                  </td>
-                  <td>
-                    <input type="number" name="items[0][quantity]" class="form-control" min="1" step="1" required>
-                  </td>
-                  <td>
-                    <input type="number" name="items[0][unit_cost]" class="form-control" min="0.01" step="0.01"
-                      required>
-                  </td>
-                  <td>
-                    <button type="button" class="btn btn-danger btn-sm remove-row" disabled>
-                      Remove
+                        @error('supplier_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">Purchase Date *</label>
+                        <input
+                            type="date"
+                            name="purchase_date"
+                            class="form-control @error('purchase_date') is-invalid @enderror"
+                            value="{{ old('purchase_date', date('Y-m-d')) }}"
+                            required
+                        >
+
+                        @error('purchase_date')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h5 class="fw-semibold mb-1">Purchase Items</h5>
+                        <p class="text-muted small mb-0">
+                            Add each product and its purchase quantity and unit cost.
+                        </p>
+                    </div>
+
+                    <button type="button" id="addRow" class="btn btn-outline-primary btn-sm">
+                        + Add Another Product
                     </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                </div>
 
-          <button type="button" id="addRow" class="btn btn-secondary btn-sm mb-4">
-            + Add Another Product
-          </button>
+                <div class="table-responsive mb-3">
+                    <table class="table table-hover align-middle" id="itemsTable">
+                        <thead>
+                            <tr>
+                                <th style="min-width: 220px;">Product</th>
+                                <th style="min-width: 120px;">Quantity</th>
+                                <th style="min-width: 150px;">Unit Cost (₹)</th>
+                                <th style="min-width: 100px;">Action</th>
+                            </tr>
+                        </thead>
 
-          <div class="d-flex justify-content-between">
-            <a href="{{ route('purchases.index') }}" class="btn btn-outline-secondary">
-              Cancel
-            </a>
-            <button type="submit" class="btn btn-primary">
-              Save Purchase
-            </button>
-          </div>
-        </form>
-      </div>
+                        <tbody id="itemsBody">
+                            <tr>
+                                <td>
+                                    <select name="items[0][product_id]" class="form-select" required>
+                                        <option value="">Select Product</option>
+
+                                        @foreach($products as $product)
+                                            <option value="{{ $product->id }}">
+                                                {{ $product->name }} ({{ $product->sku }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </td>
+
+                                <td>
+                                    <input
+                                        type="number"
+                                        name="items[0][quantity]"
+                                        class="form-control"
+                                        min="1"
+                                        step="1"
+                                        placeholder="Quantity"
+                                        required
+                                    >
+                                </td>
+
+                                <td>
+                                    <input
+                                        type="number"
+                                        name="items[0][unit_cost]"
+                                        class="form-control"
+                                        min="0.01"
+                                        step="0.01"
+                                        placeholder="Unit cost"
+                                        required
+                                    >
+                                </td>
+
+                                <td>
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-danger btn-sm remove-row"
+                                        disabled
+                                    >
+                                        Remove
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>Stock update:</strong>
+                    Saving this purchase increases the stock of each selected product.
+                    Purchase totals are calculated by the server.
+                </div>
+
+                <div class="d-flex justify-content-between flex-wrap gap-2 mt-4">
+                    <a href="{{ route('purchases.index') }}" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Purchase
+                    </button>
+                </div>
+
+            </form>
+        </div>
     </div>
-  </div>
 
-  <script>
+</div>
+@endsection
+
+@push('scripts')
+<script>
     let rowIndex = 1;
 
     document.getElementById('addRow').addEventListener('click', function () {
-      const tbody = document.getElementById('itemsBody');
+        const tbody = document.getElementById('itemsBody');
+        const row = document.createElement('tr');
 
-      const row = document.createElement('tr');
-
-      row.innerHTML = `
+        row.innerHTML = `
             <td>
                 <select name="items[${rowIndex}][product_id]" class="form-select" required>
                     <option value="">Select Product</option>
                     @foreach($products as $product)
-                      <option value="{{ $product->id }}">
-                          {{ $product->name }} ({{ $product->sku }})
-                      </option>
+                        <option value="{{ $product->id }}">
+                            {{ $product->name }} ({{ $product->sku }})
+                        </option>
                     @endforeach
                 </select>
             </td>
+
             <td>
-                <input type="number"
-                       name="items[${rowIndex}][quantity]"
-                       class="form-control"
-                       min="1"
-                       step="1"
-                       required>
+                <input
+                    type="number"
+                    name="items[${rowIndex}][quantity]"
+                    class="form-control"
+                    min="1"
+                    step="1"
+                    placeholder="Quantity"
+                    required
+                >
             </td>
+
             <td>
-                <input type="number"
-                       name="items[${rowIndex}][unit_cost]"
-                       class="form-control"
-                       min="0.01"
-                       step="0.01"
-                       required>
+                <input
+                    type="number"
+                    name="items[${rowIndex}][unit_cost]"
+                    class="form-control"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Unit cost"
+                    required
+                >
             </td>
+
             <td>
-                <button type="button" class="btn btn-danger btn-sm remove-row">
+                <button type="button" class="btn btn-outline-danger btn-sm remove-row">
                     Remove
                 </button>
             </td>
         `;
 
-      tbody.appendChild(row);
-      rowIndex++;
-      updateRemoveButtons();
+        tbody.appendChild(row);
+
+        rowIndex++;
+        updateRemoveButtons();
     });
 
     document.getElementById('itemsBody').addEventListener('click', function (event) {
-      if (event.target.classList.contains('remove-row')) {
-        event.target.closest('tr').remove();
-        updateRemoveButtons();
-      }
+        if (event.target.classList.contains('remove-row')) {
+            event.target.closest('tr').remove();
+            updateRemoveButtons();
+        }
     });
 
     function updateRemoveButtons() {
-      const rows = document.querySelectorAll('#itemsBody tr');
-      rows.forEach((row) => {
-        const button = row.querySelector('.remove-row');
-        button.disabled = rows.length === 1;
-      });
+        const rows = document.querySelectorAll('#itemsBody tr');
+
+        rows.forEach((row) => {
+            const button = row.querySelector('.remove-row');
+            button.disabled = rows.length === 1;
+        });
     }
-  </script>
-
-</body>
-
-</html>
+</script>
+@endpush

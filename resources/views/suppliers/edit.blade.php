@@ -1,36 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Edit Supplier - Inventory Management</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
+@section('title', 'Edit Supplier - Inventory Management')
 
-<body class="bg-light">
+@section('content')
 
-  <nav class="navbar navbar-dark bg-dark">
-    <div class="container">
-      <a class="navbar-brand" href="{{ route('dashboard') }}">
-        Inventory Management System
-      </a>
-      <span class="text-white">{{ auth()->user()->name }} (Admin)</span>
+  <div class="container-fluid px-0">
+
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">Edit Supplier</h2>
+      <p class="text-muted mb-0">
+        Update the supplier's contact and address information.
+      </p>
     </div>
-  </nav>
 
-  <div class="container py-5">
+    <div class="card dashboard-card mx-auto" style="max-width: 750px;">
 
-    <div class="card shadow-sm mx-auto" style="max-width: 700px;">
-      <div class="card-header bg-warning">
-        <h4 class="mb-0">Edit Supplier</h4>
+      <div class="card-header bg-white px-4 py-3">
+        <h5 class="fw-bold mb-0">Supplier Information</h5>
       </div>
 
-      <div class="card-body">
+      <div class="card-body p-4">
 
         @if($errors->any())
           <div class="alert alert-danger">
-            <ul class="mb-0">
+            <strong>Please correct the following errors:</strong>
+
+            <ul class="mb-0 mt-2">
               @foreach($errors->all() as $error)
                 <li>{{ $error }}</li>
               @endforeach
@@ -42,38 +37,68 @@
           @csrf
           @method('PUT')
 
-          <div class="mb-3">
-            <label for="name" class="form-label">Supplier Name</label>
-            <input type="text" id="name" name="name" class="form-control" value="{{ old('name', $supplier->name) }}"
-              required>
+          <div class="mb-4">
+            <label for="name" class="form-label fw-semibold">
+              Supplier Name <span class="text-danger">*</span>
+            </label>
+
+            <input type="text" id="name" name="name" class="form-control @error('name') is-invalid @enderror"
+              value="{{ old('name', $supplier->name) }}" required>
+
+            @error('name')
+              <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
           </div>
 
-          <div class="mb-3">
-            <label for="phone" class="form-label">Phone Number</label>
-            <input type="text" id="phone" name="phone" class="form-control"
+          <div class="mb-4">
+            <label for="phone" class="form-label fw-semibold">
+              Phone Number
+            </label>
+
+            <input type="text" id="phone" name="phone" class="form-control @error('phone') is-invalid @enderror"
               value="{{ old('phone', $supplier->phone) }}">
+
+            @error('phone')
+              <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
           </div>
 
-          <div class="mb-3">
-            <label for="email" class="form-label">Email Address</label>
-            <input type="email" id="email" name="email" class="form-control"
+          <div class="mb-4">
+            <label for="email" class="form-label fw-semibold">
+              Email Address
+            </label>
+
+            <input type="email" id="email" name="email" class="form-control @error('email') is-invalid @enderror"
               value="{{ old('email', $supplier->email) }}">
+
+            @error('email')
+              <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
           </div>
 
-          <div class="mb-3">
-            <label for="address" class="form-label">Address</label>
-            <textarea id="address" name="address" class="form-control"
+          <div class="mb-4">
+            <label for="address" class="form-label fw-semibold">
+              Address
+            </label>
+
+            <textarea id="address" name="address" class="form-control @error('address') is-invalid @enderror"
               rows="4">{{ old('address', $supplier->address) }}</textarea>
+
+            @error('address')
+              <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
           </div>
 
-          <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-warning">
+          <div class="d-flex flex-column flex-sm-row gap-2 pt-2">
+
+            <button type="submit" class="btn btn-warning px-4">
               Update Supplier
             </button>
 
-            <a href="{{ route('suppliers.index') }}" class="btn btn-secondary">
+            <a href="{{ route('suppliers.index') }}" class="btn btn-outline-secondary px-4">
               Cancel
             </a>
+
           </div>
 
         </form>
@@ -83,6 +108,4 @@
 
   </div>
 
-</body>
-
-</html>
+@endsection
