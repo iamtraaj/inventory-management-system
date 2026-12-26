@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+inventory_management_backup_before_demo_reset.sql
+inventory_management_final_demo_backup.sql
+inventory_management_final_demo_portable.sql
