@@ -18,13 +18,17 @@ class ReportController extends Controller
         $dateFrom = $validated['date_from'] ?? now()->startOfMonth()->toDateString();
         $dateTo = $validated['date_to'] ?? today()->toDateString();
 
-        $sales = Sale::with('user')
+        $isPrint = $request->boolean('print');
+
+        $salesQuery = Sale::with('user')
             ->where('status', 'completed')
             ->whereDate('sale_date', '>=', $dateFrom)
             ->whereDate('sale_date', '<=', $dateTo)
-            ->orderBy('sale_date', 'desc')
-            ->paginate(10)
-            ->withQueryString();
+            ->orderBy('sale_date', 'desc');
+
+        $sales = $isPrint
+            ? $salesQuery->get()
+            : $salesQuery->paginate(10)->withQueryString();
 
         $totalSales = Sale::where('status', 'completed')
             ->whereDate('sale_date', '>=', $dateFrom)
@@ -41,15 +45,21 @@ class ReportController extends Controller
             'dateFrom',
             'dateTo',
             'totalSales',
-            'totalOrders'
+            'totalOrders',
+            'isPrint'
         ));
     }
 
-    public function inventory()
+    public function inventory(Request $request)
     {
-        $products = Product::with('category')
-            ->orderBy('name')
-            ->paginate(15);
+        $isPrint = $request->boolean('print');
+
+        $productsQuery = Product::with('category')
+            ->orderBy('name');
+
+        $products = $isPrint
+            ? $productsQuery->get()
+            : $productsQuery->paginate(15);
 
         $lowStockProducts = Product::whereColumn(
             'stock_qty',
@@ -57,9 +67,13 @@ class ReportController extends Controller
             'reorder_level'
         )->count();
 
+        $totalProducts = Product::count();
+
         return view('reports.inventory', compact(
             'products',
-            'lowStockProducts'
+            'lowStockProducts',
+            'totalProducts',
+            'isPrint'
         ));
     }
 }

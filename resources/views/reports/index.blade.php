@@ -100,9 +100,10 @@
             <small class="text-muted">Completed transactions for the selected period</small>
           </div>
 
-          <button onclick="window.print()" type="button" class="btn btn-outline-primary btn-sm">
+          <a href="{{ route('reports.sales', array_merge(request()->query(), ['print' => 1])) }}"
+            class="btn btn-outline-primary btn-sm">
             <i class="bi bi-printer me-1"></i> Print Report
-          </button>
+          </a>
         </div>
       </div>
 
@@ -154,13 +155,23 @@
           </table>
         </div>
 
-        <div class="mt-3 report-pagination">
-          {{ $sales->links() }}
-        </div>
+        @if(!$isPrint)
+          <div class="mt-3 report-pagination">
+            {{ $sales->links() }}
+          </div>
+        @endif
       </div>
     </div>
 
   </div>
+
+  @if($isPrint)
+    <script>
+      window.addEventListener('load', function () {
+        window.print();
+      });
+    </script>
+  @endif
 @endsection
 
 @push('styles')
