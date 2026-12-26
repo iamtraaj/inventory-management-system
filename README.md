@@ -249,3 +249,28 @@ The following features are outside the current project scope:
 ## 14. Developer and Academic Use
 
 This application was developed as an academic final-year project to demonstrate inventory management, sales processing, database design, authentication, role-based access control, and web application development using Laravel.
+
+## Demo Login Credentials
+
+The application includes preconfigured demo accounts for testing.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@inventory.test` | `Admin@12345` |
+| Staff | `staff@inventory.test` | `Staff@12345` |
+
+**Note:** These are demo credentials for a locally installed application. They are not online login accounts. You must install the project and seed the database before using them.
+
+To create the demo accounts, run:
+
+```bash
+php artisan migrate --seed
+```
+
+Then start the application:
+
+```bash
+php artisan serve
+```
+
+Open `http://127.0.0.1:8000` in your browser and sign in using the credentials above.
